@@ -291,6 +291,27 @@ file has a year-specific manifest beside it and outcomes are appended to
 columns are preserved as strings in the raw Bronze table, including the
 transaction and property address fields.
 
+## Run all ingestion pipelines
+
+For development, run every current ingestion pipeline sequentially from the
+repository root:
+
+```powershell
+python -m ingestion.run_all
+```
+
+By default, pipelines check for or download source updates. To reprocess only
+the accepted local files, use:
+
+```powershell
+python -m ingestion.run_all --no-download
+```
+
+The runner includes Price Paid, all Land Registry HPI datasets, England and
+Wales domestic and non-domestic EPC data, and all four Scottish EPC datasets.
+It stops and reports the error if a pipeline fails. Set the required
+`DATA_PATH`, source API credentials, and Databricks settings before running.
+
 ## Data and insight philosophy
 
 The project prioritises:
