@@ -26,16 +26,16 @@ models:
   h_intel:
     +static_analysis: strict
     # Bronze contains source declarations for ingestion-owned raw tables.
-    # Materialize Silver as views and both Gold layers as tables.
+    # Materialize Silver as views and both Gold layers as tables in separate catalogs.
     silver:
       +materialized: view
       +database: silver
       +schema: staging
     gold_analytics:
       +materialized: table
-      +database: gold
+      +database: gold_analytics
       +schema: analytics
     gold_serving:
       +materialized: table
-      +database: gold
+      +database: gold_serving
       +schema: serving
