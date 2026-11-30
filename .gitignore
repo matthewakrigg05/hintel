@@ -1,5 +1,11 @@
 .env
 
+# DBT Dev
+dbt/h_intel/dbt_packages/
+dbt/h_intel/dbt_internal_packages/
+dbt/h_intel/logs/
+dbt/h_intel/target/
+
 # Local data downloads for exploratory datasets
 /Exploration/**/datasets/
 /Exploration/**/profiles/
