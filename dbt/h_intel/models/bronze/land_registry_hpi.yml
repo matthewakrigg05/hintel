@@ -1,0 +1,427 @@
+version: 2
+
+sources:
+  - name: land_registry_hpi
+    description: HM Land Registry House Price Index datasets loaded by the ingestion pipelines.
+    database: bronze
+    schema: land_registry
+    tables:
+      - name: hpi_uk_full_file
+        description: >
+          UK House Price Index full-file measures by month and area. Source
+          column names are preserved as published in Bronze.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: RegionName
+            description: Name of the geographic area.
+          - name: AreaCode
+            description: Geographic area code.
+          - name: AveragePrice
+            description: Average house price in pounds sterling.
+          - name: Index
+            description: House price index.
+          - name: IndexSA
+            description: Seasonally adjusted house price index.
+          - name: 1m%Change
+            description: Percentage change in the index over one month.
+          - name: 12m%Change
+            description: Percentage change in the index over twelve months.
+          - name: AveragePriceSA
+            description: Seasonally adjusted average house price in pounds sterling.
+          - name: SalesVolume
+            description: Number of property sales.
+          - name: DetachedPrice
+            description: Average detached-property price in pounds sterling.
+          - name: DetachedIndex
+            description: Detached-property price index.
+          - name: Detached1m%Change
+            description: Percentage change in the detached-property index over one month.
+          - name: Detached12m%Change
+            description: Percentage change in the detached-property index over twelve months.
+          - name: SemiDetachedPrice
+            description: Average semi-detached-property price in pounds sterling.
+          - name: SemiDetachedIndex
+            description: Semi-detached-property price index.
+          - name: SemiDetached1m%Change
+            description: Percentage change in the semi-detached-property index over one month.
+          - name: SemiDetached12m%Change
+            description: Percentage change in the semi-detached-property index over twelve months.
+          - name: TerracedPrice
+            description: Average terraced-property price in pounds sterling.
+          - name: TerracedIndex
+            description: Terraced-property price index.
+          - name: Terraced1m%Change
+            description: Percentage change in the terraced-property index over one month.
+          - name: Terraced12m%Change
+            description: Percentage change in the terraced-property index over twelve months.
+          - name: FlatPrice
+            description: Average flat or maisonette price in pounds sterling.
+          - name: FlatIndex
+            description: Flat or maisonette price index.
+          - name: Flat1m%Change
+            description: Percentage change in the flat or maisonette index over one month.
+          - name: Flat12m%Change
+            description: Percentage change in the flat or maisonette index over twelve months.
+          - name: CashPrice
+            description: Average price for cash purchases in pounds sterling.
+          - name: CashIndex
+            description: Price index for cash purchases.
+          - name: Cash1m%Change
+            description: Percentage change in the cash-purchase index over one month.
+          - name: Cash12m%Change
+            description: Percentage change in the cash-purchase index over twelve months.
+          - name: CashSalesVolume
+            description: Number of cash-purchase sales.
+          - name: MortgagePrice
+            description: Average price for mortgage purchases in pounds sterling.
+          - name: MortgageIndex
+            description: Price index for mortgage purchases.
+          - name: Mortgage1m%Change
+            description: Percentage change in the mortgage-purchase index over one month.
+          - name: Mortgage12m%Change
+            description: Percentage change in the mortgage-purchase index over twelve months.
+          - name: MortgageSalesVolume
+            description: Number of mortgage-purchase sales.
+          - name: FTBPrice
+            description: Average price paid by first-time buyers in pounds sterling.
+          - name: FTBIndex
+            description: First-time-buyer price index.
+          - name: FTB1m%Change
+            description: Percentage change in the first-time-buyer index over one month.
+          - name: FTB12m%Change
+            description: Percentage change in the first-time-buyer index over twelve months.
+          - name: FOOPrice
+            description: Average price paid by former owner-occupiers in pounds sterling.
+          - name: FOOIndex
+            description: Former-owner-occupier price index.
+          - name: FOO1m%Change
+            description: Percentage change in the former-owner-occupier index over one month.
+          - name: FOO12m%Change
+            description: Percentage change in the former-owner-occupier index over twelve months.
+          - name: NewPrice
+            description: Average price of newly built properties in pounds sterling.
+          - name: NewIndex
+            description: Newly built property price index.
+          - name: New1m%Change
+            description: Percentage change in the newly built property index over one month.
+          - name: New12m%Change
+            description: Percentage change in the newly built property index over twelve months.
+          - name: NewSalesVolume
+            description: Number of sales of newly built properties.
+          - name: OldPrice
+            description: Average price of existing properties in pounds sterling.
+          - name: OldIndex
+            description: Existing-property price index.
+          - name: Old1m%Change
+            description: Percentage change in the existing-property index over one month.
+          - name: Old12m%Change
+            description: Percentage change in the existing-property index over twelve months.
+          - name: OldSalesVolume
+            description: Number of sales of existing properties.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_average_prices
+        description: Average house prices and changes by month and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Average_Price
+            description: Average house price in pounds sterling.
+          - name: Monthly_Change
+            description: Percentage change in average price over one month.
+          - name: Annual_Change
+            description: Percentage change in average price over twelve months.
+          - name: Average_Price_SA
+            description: Seasonally adjusted average house price in pounds sterling.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_average_prices_property_type
+        description: Average house prices, indices, and changes by property type, month, and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Detached_Average_Price
+            description: Average detached-property price in pounds sterling.
+          - name: Detached_Index
+            description: Detached-property price index.
+          - name: Detached_Monthly_Change
+            description: Percentage change in detached-property average price over one month.
+          - name: Detached_Annual_Change
+            description: Percentage change in detached-property average price over twelve months.
+          - name: Semi_Detached_Average_Price
+            description: Average semi-detached-property price in pounds sterling.
+          - name: Semi_Detached_Index
+            description: Semi-detached-property price index.
+          - name: Semi_Detached_Monthly_Change
+            description: Percentage change in semi-detached-property average price over one month.
+          - name: Semi_Detached_Annual_Change
+            description: Percentage change in semi-detached-property average price over twelve months.
+          - name: Terraced_Average_Price
+            description: Average terraced-property price in pounds sterling.
+          - name: Terraced_Index
+            description: Terraced-property price index.
+          - name: Terraced_Monthly_Change
+            description: Percentage change in terraced-property average price over one month.
+          - name: Terraced_Annual_Change
+            description: Percentage change in terraced-property average price over twelve months.
+          - name: Flat_Average_Price
+            description: Average flat or maisonette price in pounds sterling.
+          - name: Flat_Index
+            description: Flat or maisonette price index.
+          - name: Flat_Monthly_Change
+            description: Percentage change in flat or maisonette average price over one month.
+          - name: Flat_Annual_Change
+            description: Percentage change in flat or maisonette average price over twelve months.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_sales
+        description: Property sales volumes by month and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measure.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Sales_Volume
+            description: Number of property sales.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_cash_mortgage_sales
+        description: Prices, indices, changes, and sales volumes for cash and mortgage purchases.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Cash_Average_Price
+            description: Average price for cash purchases in pounds sterling.
+          - name: Cash_Index
+            description: Price index for cash purchases.
+          - name: Cash_Monthly_Change
+            description: Percentage change in the cash-purchase average price over one month.
+          - name: Cash_Annual_Change
+            description: Percentage change in the cash-purchase average price over twelve months.
+          - name: Cash_Sales_Volume
+            description: Number of cash-purchase sales.
+          - name: Mortgage_Average_Price
+            description: Average price for mortgage purchases in pounds sterling.
+          - name: Mortgage_Index
+            description: Price index for mortgage purchases.
+          - name: Mortgage_Monthly_Change
+            description: Percentage change in the mortgage-purchase average price over one month.
+          - name: Mortgage_Annual_Change
+            description: Percentage change in the mortgage-purchase average price over twelve months.
+          - name: Mortgage_Sales_Volume
+            description: Number of mortgage-purchase sales.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_first_time_buyer_former_owner_occupied
+        description: Prices, indices, and changes for first-time buyers and former owner-occupiers.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: First_Time_Buyer_Average_Price
+            description: Average price paid by first-time buyers in pounds sterling.
+          - name: First_Time_Buyer_Index
+            description: First-time-buyer price index.
+          - name: First_Time_Buyer_Monthly_Change
+            description: Percentage change in the first-time-buyer average price over one month.
+          - name: First_Time_Buyer_Annual_Change
+            description: Percentage change in the first-time-buyer average price over twelve months.
+          - name: Former_Owner_Occupier_Average_Price
+            description: Average price paid by former owner-occupiers in pounds sterling.
+          - name: Former_Owner_Occupier_Index
+            description: Former-owner-occupier price index.
+          - name: Former_Owner_Occupier_Monthly_Change
+            description: Percentage change in the former-owner-occupier average price over one month.
+          - name: Former_Owner_Occupier_Annual_Change
+            description: Percentage change in the former-owner-occupier average price over twelve months.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_new_and_old
+        description: Prices, indices, changes, and sales volumes for new and existing properties.
+        columns:
+          - name: Date
+            description: Month associated with the published measures.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: New_Build_Average_Price
+            description: Average price of newly built properties in pounds sterling.
+          - name: New_Build_Index
+            description: Newly built property price index.
+          - name: New_Build_Monthly_Change
+            description: Percentage change in newly built property average price over one month.
+          - name: New_Build_Annual_Change
+            description: Percentage change in newly built property average price over twelve months.
+          - name: New_Build_Sales_Volume
+            description: Number of sales of newly built properties.
+          - name: Existing_Property_Average_Price
+            description: Average price of existing properties in pounds sterling.
+          - name: Existing_Property_Index
+            description: Existing-property price index.
+          - name: Existing_Property_Monthly_Change
+            description: Percentage change in existing-property average price over one month.
+          - name: Existing_Property_Annual_Change
+            description: Percentage change in existing-property average price over twelve months.
+          - name: Existing_Property_Sales_Volume
+            description: Number of sales of existing properties.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_indices
+        description: House price index by month and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measure.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Index
+            description: House price index.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_indices_seasonally_adjusted
+        description: Seasonally adjusted house price index by month and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measure.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Index_SA
+            description: Seasonally adjusted house price index.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_average_price_seasonally_adjusted
+        description: Seasonally adjusted average house price by month and area.
+        columns:
+          - name: Date
+            description: Month associated with the published measure.
+          - name: Region_Name
+            description: Name of the geographic area.
+          - name: Area_Code
+            description: Geographic area code.
+          - name: Average_Price_SA
+            description: Seasonally adjusted average house price in pounds sterling.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
+      - name: hpi_repossession
+        description: Repossessed-property sales volumes by month and area.
+        columns:
+          - name: date
+            description: Month associated with the published measure.
+          - name: RegionName
+            description: Name of the geographic area.
+          - name: AreaCode
+            description: Geographic area code.
+          - name: SalesVolume
+            description: Number of repossessed-property sales.
+          - name: _ingested_at
+            description: UTC timestamp when the record was loaded into Bronze.
+          - name: _source_dataset
+            description: Stable identifier of the ingestion dataset.
+          - name: _source_file
+            description: Local path of the accepted source file.
+          - name: _source_sha256
+            description: SHA-256 checksum of the accepted source file.
+          - name: _publication_period
+            description: Publication period associated with the source file.
