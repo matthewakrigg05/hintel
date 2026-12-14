@@ -140,6 +140,18 @@ See [PROJECT_STRUCTURE.txt](./PROJECT_STRUCTURE.txt) for the repository map and
 the intended flow from source ingestion through the core database, Databricks,
 dbt, and the application.
 
+## Python dependencies
+
+From the repository root, install the Python dependencies for ingestion and
+the dbt Databricks adapter with:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+The dbt project also has dbt package dependencies; install those with the
+`dbt deps` command documented in [the dbt project README](./dbt/h_intel/README.md).
+
 ## Land Registry HPI ingestion
 
 The HPI pipeline uses stable dataset IDs and filename stems. The monthly

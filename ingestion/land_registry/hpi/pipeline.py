@@ -104,7 +104,7 @@ def ingest_dataset(dataset: dict, download: bool = True) -> pd.DataFrame:
     return result
 
 
-def run_land_registry_all(download: bool = True) -> dict[str, pd.DataFrame]:
+def run_land_registry_all(download: bool = True) -> dict[str, int]:
     """
     Ingest all configured Land Registry HPI datasets. A single orchestration
     entry point makes scheduled runs and manual refreshes use the same dataset
@@ -114,16 +114,15 @@ def run_land_registry_all(download: bool = True) -> dict[str, pd.DataFrame]:
         download: Whether to download each source before loading it.
 
     Returns:
-        A mapping from dataset identifier to loaded dataframe.
+        A mapping from dataset identifier to rows written to Databricks.
     """
-    results = {}
+    rows_written_by_dataset: dict[str, int] = {}
     run_id = new_run_id()
     for dataset in LAND_REGISTRY_DATASETS:
         dataset_id = dataset["dataset_id"]
         print(f"Processing {dataset_id}...")
         try:
             frame = ingest_dataset(dataset, download=download)
-            results[dataset_id] = frame
             print(f"Loaded {len(frame):,} rows and {len(frame.columns):,} columns for {dataset_id}")
             status = "skipped" if frame.attrs.get("hpi_download_skipped", False) else "success"
             manifest = frame.attrs.get("hpi_manifest", {})
@@ -134,6 +133,7 @@ def run_land_registry_all(download: bool = True) -> dict[str, pd.DataFrame]:
                 table=dataset_id,
                 key_cols=["_source_sha256"],
             )
+            rows_written_by_dataset[dataset_id] = write_result["row_count"]
             write_ingestion_event(
                 run_id,
                 dataset_id,
@@ -161,7 +161,7 @@ def run_land_registry_all(download: bool = True) -> dict[str, pd.DataFrame]:
             )
             append_run_log(dataset_id, "failed", run_id=run_id, error=str(error))
             raise
-    return results
+    return rows_written_by_dataset
 
 
 def main() -> None:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-    from ingestion.epc.scotland.pipeline import main
+    from epc.scotland.pipeline import main
 else:
     from .pipeline import main
 

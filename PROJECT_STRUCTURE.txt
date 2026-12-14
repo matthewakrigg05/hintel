@@ -1,5 +1,5 @@
-hIntel repository map
-=====================
+hIntel repository plan
+======================
 
 Current data and analytics workflow
 -----------------------------------
