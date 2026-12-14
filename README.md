@@ -72,7 +72,9 @@ hIntel aims to:
 
 ## MVP scope
 
-The first version of the project will focus on a simple but valuable experience for users exploring an area or postcode.
+The first pass of the project is a browsing-only experience for exploring an
+area or postcode. It will not include accounts or features that persist
+user-specific data.
 
 Planned MVP features include:
 
@@ -88,6 +90,9 @@ Planned MVP features include:
 - REST API for retrieving housing data
 - automated data ingestion and updates
 - responsive web interface
+
+User accounts, saved properties, saved searches, and alerts are deferred to a
+later phase.
 
 ## Future phases
 

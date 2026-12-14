@@ -117,8 +117,9 @@ the distinction based on their consumers and query needs.
 
 ### PostgreSQL and PostGIS
 
-PostgreSQL is the application serving store. It should contain curated copies
-of Gold data plus operational application data.
+PostgreSQL is the website serving store. For the browsing-only first pass, it
+should contain curated copies of Gold data and only the operational data needed
+to serve public search and area pages.
 
 Likely website-facing tables include:
 
@@ -130,10 +131,10 @@ Likely website-facing tables include:
 - administrative boundaries
 - geospatial boundary tables
 - comparable-property aggregates
-- saved properties
-- saved searches
-- user alerts
 - refresh metadata
+
+User accounts, saved properties, saved searches, and alerts are deferred to a
+later product phase and should not be included in the initial serving schema.
 
 PostGIS is appropriate for coordinates, administrative boundaries, spatial
 queries, postcode proximity searches, and map overlays.
@@ -143,17 +144,19 @@ facts are derived copies of Databricks Gold models.
 
 ### FastAPI
 
-The API should read from PostgreSQL and expose application-specific query
+The API should read from PostgreSQL and expose public browsing and search
 operations.
 
 The API should not contain source-cleaning logic or direct Databricks ingestion
 logic. It may:
 
 - validate request parameters
-- enforce authorization
 - implement domain-level query rules
 - serve pagination and map payloads
 - trigger controlled refresh or publication workflows if required
+
+Authentication and authorization may be added when user-specific features are
+introduced; they are not part of the browsing-only first pass.
 
 ### Website
 
@@ -253,12 +256,10 @@ Databricks owns analytical truth:
 
 PostgreSQL owns website-serving truth:
 
-- application entities
 - approved published copies
-- users and authorization
-- saved properties and searches
-- alerts
 - API-facing caches and derived records
+
+User accounts and other user-specific records are explicitly deferred.
 
 PostgreSQL is a projection of Databricks for application use, not a second
 independent ingestion store.
