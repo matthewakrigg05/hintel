@@ -93,9 +93,10 @@ def ingest_dataset(year: int, download: bool = True) -> pd.DataFrame:
     return result
 
 
-def run(download: bool = True) -> dict[int, pd.DataFrame]:
+def run(download: bool = True) -> dict[int, int]:
+    """Ingest candidate years and return the row count written for each year."""
     run_id = new_run_id()
-    results = {}
+    rows_written_by_year: dict[int, int] = {}
     for year in candidate_years():
         print(f"Processing {PRICE_PAID_DATASET_ID} {year}...")
         try:
@@ -138,7 +139,7 @@ def run(download: bool = True) -> dict[int, pd.DataFrame]:
             )
             append_run_log(run_id=run_id, status=status, period=str(year), row_count=len(frame))
             print(f"Completed {PRICE_PAID_DATASET_ID} {year}: {status}")
-            results[year] = frame
+            rows_written_by_year[year] = written_row_count
         except Exception as error:
             write_ingestion_event(
                 run_id,
@@ -150,7 +151,7 @@ def run(download: bool = True) -> dict[int, pd.DataFrame]:
             )
             append_run_log(run_id=run_id, status="failed", period=str(year), error=str(error))
             raise
-    return results
+    return rows_written_by_year
 
 
 def main() -> None:

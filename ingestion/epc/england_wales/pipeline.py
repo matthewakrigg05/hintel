@@ -1,5 +1,4 @@
 import argparse
-import os
 import re
 import sys
 import zipfile
@@ -13,7 +12,7 @@ import pandas as pd
 from ingestion.common.metadata import add_ingestion_metadata
 from ingestion.destinations.databricks.audit import new_run_id, write_ingestion_event
 from ingestion.destinations.databricks.databricks import RAW_CATALOG, write_bronze_batches
-from ingestion.epc.config import EPC_BATCH_ROWS, EPC_SCHEMA
+from ingestion.epc.config import EPC_BATCH_ROWS, EPC_SCHEMA, EPC_VOLUME_PATH
 from ingestion.epc.england_wales.config import EPC_DATASET_IDS
 from ingestion.epc.england_wales.downloads import (
     append_run_log,
@@ -25,10 +24,6 @@ from ingestion.epc.england_wales.downloads import (
     update_dataset_manifest,
 )
 
-EPC_VOLUME_PATH = os.getenv(
-    "DATABRICKS_EPC_RAW_VOLUME_PATH",
-    f"/Volumes/{RAW_CATALOG}/{EPC_SCHEMA}/files",
-)
 EPC_FORMATS = {
     "certificates": "certificates",
     "recommendations": "recommendations",

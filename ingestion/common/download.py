@@ -4,8 +4,6 @@ from pathlib import Path
 
 import requests
 
-from .http import get_json
-
 
 def download_file(url: str, dest: str | Path, headers: dict | None = None, timeout: int = 120) -> Path:
     """
@@ -33,21 +31,6 @@ def download_file(url: str, dest: str | Path, headers: dict | None = None, timeo
                 output.write(chunk)
     temporary.replace(destination)
     return destination
-
-
-def request_json(url: str, headers: dict | None = None) -> dict:
-    """
-    Fetch and decode a JSON response so metadata clients share consistent error
-    handling and request behavior.
-
-    Args:
-        url: URL returning a JSON response.
-        headers: Optional HTTP request headers.
-
-    Returns:
-        The decoded JSON object.
-    """
-    return get_json(url, headers=headers)
 
 
 def calculate_sha256(path: str | Path) -> str:

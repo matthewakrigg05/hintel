@@ -72,7 +72,9 @@ hIntel aims to:
 
 ## MVP scope
 
-The first version of the project will focus on a simple but valuable experience for users exploring an area or postcode.
+The first pass of the project is a browsing-only experience for exploring an
+area or postcode. It will not include accounts or features that persist
+user-specific data.
 
 Planned MVP features include:
 
@@ -88,6 +90,9 @@ Planned MVP features include:
 - REST API for retrieving housing data
 - automated data ingestion and updates
 - responsive web interface
+
+User accounts, saved properties, saved searches, and alerts are deferred to a
+later phase.
 
 ## Future phases
 
@@ -134,6 +139,18 @@ The project is planned around a modern data and AI product stack:
 See [PROJECT_STRUCTURE.txt](./PROJECT_STRUCTURE.txt) for the repository map and
 the intended flow from source ingestion through the core database, Databricks,
 dbt, and the application.
+
+## Python dependencies
+
+From the repository root, install the Python dependencies for ingestion and
+the dbt Databricks adapter with:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+The dbt project also has dbt package dependencies; install those with the
+`dbt deps` command documented in [the dbt project README](./dbt/h_intel/README.md).
 
 ## Land Registry HPI ingestion
 

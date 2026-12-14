@@ -44,25 +44,6 @@ def prepare_dataset_dir(dataset_id: str, *parts: str) -> Path:
     return dataset_dir
 
 
-def write_raw_file(content: bytes, destination: str | Path) -> Path:
-    """
-    Write raw file content to a local destination. This separates filesystem
-    persistence from HTTP and source-specific logic, so other ingestion sources
-    can reuse the same storage behavior.
-
-    Args:
-        content: File content as bytes.
-        destination: Destination path for the raw file.
-
-    Returns:
-        The destination path of the written file.
-    """
-    path = Path(destination)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
-    return path
-
-
 def manifest_path(dataset_dir: Path, filename: str = "manifest.json") -> Path:
     """Return the path of the accepted-file manifest for a dataset."""
     return dataset_dir / filename

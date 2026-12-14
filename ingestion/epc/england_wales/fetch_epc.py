@@ -13,7 +13,7 @@ from pathlib import Path
 if __package__ in {None, ""}:
     repository_root = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(repository_root))
-    from ingestion.epc.england_wales.pipeline import main
+    from epc.england_wales.pipeline import main
 else:
     from .pipeline import main
 
