@@ -1,6 +1,8 @@
 import requests
 
-def get_json(url: str, headers: dict | None = None, timeout: int = 60) -> dict:
+def get_json(url: str, 
+             headers: dict | None = None, 
+             timeout: int = 60) -> dict:
     """
     Perform an HTTP GET request and decode its JSON response so timeout and HTTP
     error handling stay consistent across data providers.

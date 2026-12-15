@@ -50,9 +50,9 @@ def manifest_path(dataset_dir: Path, filename: str = "manifest.json") -> Path:
 
 
 def load_manifest(
-    dataset_dir: Path,
-    filename: str = "manifest.json",
-) -> dict | None:
+        dataset_dir: Path,
+        filename: str = "manifest.json",
+    ) -> dict | None:
     """Load a dataset manifest, returning ``None`` before first acceptance."""
     path = manifest_path(dataset_dir, filename)
     if not path.exists():
@@ -61,10 +61,10 @@ def load_manifest(
 
 
 def write_manifest(
-    dataset_dir: Path,
-    details: dict,
-    filename: str = "manifest.json",
-) -> Path:
+        dataset_dir: Path,
+        details: dict,
+        filename: str = "manifest.json",
+    ) -> Path:
     """Atomically write a dataset manifest and return its path."""
     path = manifest_path(dataset_dir, filename)
     temporary = path.with_suffix(path.suffix + ".part")
@@ -74,10 +74,10 @@ def write_manifest(
 
 
 def update_manifest(
-    dataset_dir: Path,
-    details: dict,
-    filename: str = "manifest.json",
-) -> dict:
+        dataset_dir: Path,
+        details: dict,
+        filename: str = "manifest.json",
+    ) -> dict:
     """Merge fields into a dataset manifest, write it, and return the result."""
     manifest = load_manifest(dataset_dir, filename) or {}
     manifest.update(details)
