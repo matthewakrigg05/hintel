@@ -14,79 +14,59 @@ Recommended principles:
 
 ---
 
-## 2. Early High-Level Architecture
+## 2. Current High-Level Direction
 
-A strong initial architecture would look like this:
+The current direction is to build a data pipeline first, then expose the curated
+data through a website:
 
-- Ingestion layer: scheduled Python jobs that pull data from APIs, CSVs, and other public sources, potentially use open source tools such as apache airflow
-- Storage layer: PostgreSQL with PostGIS for structured and geospatial data
-- Processing layer: Utilising dbt most likely, this will be modelled into two separate gold
-layers, one for analytics, another for serving
-- API layer: Some API to surface this data in a website
-- Frontend layer: No intentions of a specific frontend framework yet
-- Deployment layer: Docker-based deployment with CI/CD and eventually cloud hosting
+- Python ingestion jobs collect data from APIs, files, and other sources.
+- Airflow orchestrates ingestion and dbt runs. Setting up Airflow is the next
+  planned piece of work.
+- dbt transforms the ingested data into separate serving and analytics models.
+- Serving models are stored in a database and read by the site's backend.
+- Analytics models support analysis and model development, helping determine
+  what insights the site should display. Results intended for the site should
+  be published into serving models.
+- The backend language and hosting platform are undecided. C# is one backend
+  possibility; JavaScript or TypeScript is likely for the frontend.
+- Docker and GitHub Actions are the current direction for development and CI.
 
 ### Simple system view
 
 ```mermaid
 flowchart LR
-    A[External Data Sources] --> B[Ingestion Jobs]
-    B --> C[Raw Data Store / Object Storage]
-    C --> D[Transformation Layer]
-    D --> E[PostgreSQL + PostGIS]
-    E --> F[FastAPI Backend]
-    F --> G[Next.js Website]
-    E --> H[ML / Analytics Models]
+    A[External Data Sources] --> B[Python Ingestion]
+    O[Airflow] -. orchestrates .-> B
+    B --> C[Raw Data]
+    C --> D[dbt]
+    O -. orchestrates .-> D
+    D --> E[Serving Models]
+    D --> F[Analytics Models]
+    E --> G[Database]
+    G --> H[Backend API - language undecided]
+    H --> I[Website - JavaScript or TypeScript]
+    F --> J[Analysis and Model Development]
+    J --> E
 ```
 
 ---
 
-## 3. Suggested Technology Options
+## 3. Current Technology Direction and Open Decisions
 
 ### 3.1 Core Languages
 
-Likely:
+- Python: ingestion, with additional analytics or model code only where needed.
+- SQL: dbt transformations and querying.
+- JavaScript or TypeScript: likely frontend language; framework not chosen.
+- Backend language: undecided; C# is being considered.
 
-- Python: best fit for ingestion, data cleaning, analytics and ML
-- TypeScript / JavaScript: supposedly ideal for the frontend website
-- SQL: for data modelling and querying in PostgreSQL
+### 3.2 Decisions to Make Later
 
-### 3.2 Recommended Software Stack
-
-#### Option A: Lean MVP (recommended)
-
-Best for getting to market quickly with lower cost and lower complexity.
-
-- Frontend: Next.js
-- Backend/API: FastAPI
-- Data processing: Python + pandas + requests + sqlalchemy
-- Database: PostgreSQL + PostGIS
-- Scheduling: cron jobs or Prefect
-- Containerisation: Docker
-- Hosting: Vercel for frontend, Render or Azure App Service for API, Azure Database for PostgreSQL or managed PostgreSQL
-- CI/CD: GitHub Actions
-
-#### Option B: More scalable analytics stack
-
-Best for larger datasets, more robust orchestration, and stronger long-term data engineering.
-
-- Frontend: Next.js
-- Backend/API: FastAPI
-- Data processing: Python + pandas + dbt + Airflow
-- Database: PostgreSQL/PostGIS or Snowflake/BigQuery for larger scale
-- Storage: S3 / Azure Blob Storage for raw data
-- Deployment: Azure, AWS, or GCP
-- Monitoring: Dagster or Prefect for job orchestration and observability
-
-#### Option C: Lowest-cost / fastest prototype
-
-Best for a lightweight prototype or proof of concept.
-
-- Frontend: simple React app or even a static site with plain HTML/CSS/JS
-- Backend: Python scripts only, no full API initially
-- Database: SQLite or Supabase Postgres
-- Data processing: notebooks and scripts
-- Hosting: Vercel or GitHub Pages for frontend, Supabase for data if needed
+- Database and raw-data storage: PostgreSQL/PostGIS is a candidate, not a
+  confirmed choice.
+- Backend framework and API implementation.
+- Frontend framework.
+- Hosting provider and deployment topology.
 
 ---
 
@@ -105,39 +85,22 @@ This layer is responsible for collecting data from multiple sources and turning 
 ### Suggested implementation
 
 - Python scripts for extraction
-- pandas for transformation
 - requests or httpx for API calls
 - BeautifulSoup or lxml for scraping where necessary
-- JSON and CSV staging files for raw data storage
-- optional object storage such as Azure Blob Storage or AWS S3
+- preserve source data in a raw layer; the storage format and provider are not
+  yet decided
+- use dbt for repeatable SQL transformations after ingestion
 
-### Ingestion options
+### Orchestration
 
-#### Option 1: Simple scheduled scripts
-
-Good for initial versions.
-
-- cron or GitHub Actions schedule data refreshes
-- each job runs one source at a time
-- simple logging and failure notifications
-
-#### Option 2: Workflow orchestrator
-
-Better for more robust pipelines.
-
-- Prefect or Airflow for retries, dependencies, alerts, and scheduling
-- useful once there are many data sources
-
-#### Option 3: SaaS ingestion tools
-
-Useful if the project grows quickly.
-
-- Fivetran or Airbyte for managed ingestion
-- good if you want less engineering overhead
+- Airflow is the planned orchestrator for scheduling and coordinating
+  ingestion and dbt runs.
+- Airflow can manage task dependencies, retries, and run status.
 
 ### Recommended initial approach
 
-Use Python-based ingestion jobs with a raw-to-cleaned pipeline, then upgrade to Prefect or Airflow later if the number of sources grows.
+Build Python ingestion tasks and orchestrate them with Airflow, then use dbt
+to create the curated serving and analytics models.
 
 ---
 
@@ -145,65 +108,40 @@ Use Python-based ingestion jobs with a raw-to-cleaned pipeline, then upgrade to 
 
 This layer turns raw data into analytic tables, summaries, and machine learning features.
 
-### Suggested components
+### Responsibilities
 
-- Python for transformations and feature engineering
-- pandas for tabular data manipulation
-- scikit-learn for simple prediction or classification models
-- statsmodels or Prophet for time-series forecasting where relevant
-- dbt for structured transformations if you want more robust SQL-based modelling
-- PostgreSQL/PostGIS for storage and geospatial queries
+- dbt owns the repeatable SQL transformations that create serving and analytics
+  models.
+- Analytics and machine-learning code can be added when there is a specific
+  question or product need to answer.
+- The database and any additional analytics tooling remain open decisions.
 
-### Suggested data model approach
+### Likely data model approach
 
-You could organise the data into a few core layers:
+Organise the pipeline around raw inputs and two distinct dbt outputs:
 
-1. Raw layer
+1. Raw (bronze) layer
    - source data exactly as received
    - preserved for auditability
 
-2. Staging layer
+2. Staging (silver) layer
    - cleaned and standardised records
    - consistent column names and types
 
-3. Core analytics layer
-   - area summaries
-   - property metrics
-   - time-series trends
-   - geospatial boundary data
+3. Serving (gold_serving) models
+   - database tables or views consumed by the backend and website
+   - only include fields and metrics needed by product features
 
-4. Feature layer
-   - model-ready datasets for predictions or recommender logic
+4. Analytics models (gold_analytics)
+   - datasets for exploration, analysis, and model development
+   - support decisions about which metrics and insights to expose on the site
 
-### Modelling options
+### Initial approach
 
-#### Option 1: Rule-based analytics first
-
-Use this for the MVP.
-
-- descriptive analytics only
-- no prediction required initially
-- faster to build and easier to explain
-
-#### Option 2: Lightweight ML later
-
-Add prediction once the data pipeline is stable.
-
-- house price trend prediction
-- area score or attractiveness ranking
-- affordability or risk scoring
-
-#### Option 3: Advanced AI layer
-
-Later-stage addition.
-
-- NLP summary generation
-- conversational assistant
-- explainable AI for area insights
-
-### Recommended initial approach
-
-Build a strong analytical core first, then add ML once the data quality and user needs are proven.
+Start with useful, explainable descriptive analytics. Add predictive models
+only when data quality and a clear product use case justify them. If analysis
+or a model produces a result the site should show, publish that result into the
+serving models.
 
 ---
 
@@ -219,12 +157,12 @@ The API should provide structured access to the website and future clients.
 - property metrics and market statistics
 - comparison endpoints for multiple areas
 
-### Recommended stack
+### Implementation status
 
-- FastAPI for the API
-- Pydantic for request/response validation
-- SQLAlchemy for database access
-- Uvicorn for serving the app
+The API framework and backend language have not been chosen. C# is a
+possibility; FastAPI is another option if the backend is implemented in Python.
+The backend should read the serving models rather than expose analytics
+work-in-progress directly to the website.
 
 ### API shape
 
@@ -241,9 +179,8 @@ Example endpoints:
 - REST API: best fit for this project
 - GraphQL: useful only if the frontend becomes very complex
 
-### Recommended initial approach
-
-Use REST with simple, well-documented JSON responses.
+REST with simple, documented JSON responses is a reasonable starting point;
+the API style is not yet a final decision.
 
 ---
 
@@ -260,13 +197,10 @@ The website should be focused on clear discovery and insight, not just raw data.
 - comparison view for multiple locations
 - clear explanation of why a location is strong or weak
 
-### Recommended frontend stack
+### Implementation status
 
-- Next.js for routing, server-side rendering, and strong DX
-- React for UI components
-- Tailwind CSS for styling
-- Recharts or Plotly for charts
-- Leaflet or Mapbox for maps
+JavaScript or TypeScript is likely for the frontend. The framework and UI,
+charting, and mapping libraries have not been chosen.
 
 ### Website options
 
@@ -296,9 +230,9 @@ Later-phase enhancement.
 - conversational questions about areas
 - AI-generated summaries
 
-### Recommended initial approach
-
-Build a polished dashboard-first website with a strong search experience and clear area pages.
+Start with the smallest set of pages needed to present useful area insights.
+The exact experience should follow the data and product questions that the
+analytics work validates.
 
 ---
 
@@ -306,18 +240,18 @@ Build a polished dashboard-first website with a strong search experience and cle
 
 Because this project is about places and areas, geospatial support should be considered from the start.
 
-### Recommended database choice
+### Database candidate
 
-- PostgreSQL + PostGIS
+PostgreSQL + PostGIS is a candidate, not a confirmed selection.
 
 ### Why this is a good fit
 
 - supports geospatial queries well
 - handles structured analytics efficiently
-- works well with FastAPI and Python workflows
+- works with Python data workflows and many backend options
 - easy to evolve into a more complex analytical platform
 
-### Suggested datasets to model
+### Datasets to Model
 
 - area boundaries
 - postcode-to-area mappings
@@ -330,20 +264,15 @@ Because this project is about places and areas, geospatial support should be con
 
 ## 9. Deployment and Operations
 
-### Suggested deployment architecture
+Hosting has not been decided. Keep the deployment setup portable while the
+hosting choice remains open.
 
-- frontend hosted on Vercel
-- backend API on Render or Azure App Service
-- PostgreSQL on a managed service
-- object storage for raw files
-- Docker for local development and consistency
+### Current direction
 
-### Recommended DevOps tooling
-
-- GitHub Actions for CI/CD
-- Docker Compose for local development
-- basic logging and monitoring from day one
-- alerting on failed ingestion jobs and API errors
+- Docker for consistent local development and packaging.
+- GitHub Actions for CI; deployment automation can follow once hosting is
+  selected.
+- Add basic logging and visibility into failed ingestion and dbt runs.
 
 ### Operational concerns to plan for
 
@@ -355,36 +284,29 @@ Because this project is about places and areas, geospatial support should be con
 
 ---
 
-## 10. Recommended MVP Architecture
+## 10. Current MVP Direction
 
-For the initial version, I recommend the following combination:
-
-- Python for ingestion and modelling
-- FastAPI for the API
-- PostgreSQL + PostGIS for the database
-- Next.js for the website
-- Docker for portability
-- GitHub Actions for deployment automation
-- Vercel + Render/Azure for hosting
-
-This gives you a good balance of:
-
-- speed of development
-- maintainability
-- strong data handling capability
-- flexibility for future ML and AI features
+- Python ingestion, orchestrated by Airflow.
+- dbt models split into serving and analytics outputs.
+- A database for serving models; PostgreSQL/PostGIS remains a candidate.
+- An API backend, with C# under consideration and the final choice open.
+- A JavaScript or TypeScript frontend, with framework undecided.
+- Docker and GitHub Actions for development and CI.
+- Hosting provider undecided.
 
 ---
 
-## 11. Suggested Evolution Path
+## 11. Evolution Path
 
 ### Phase 1: MVP
 
-- basic ingestion from a few public sources
-- cleaned analytical tables
-- search and area summary pages
-- charts and comparison views
-- basic API
+- implement Python ingestion for a small number of sources
+- set up Airflow orchestration (the next planned work)
+- use dbt to build initial serving and analytics models
+- choose the database and implement the API and frontend needed for the first
+  useful site features
+- use Docker and GitHub Actions for local consistency and CI
+- defer the hosting decision until deployment requirements are clearer
 
 ### Phase 2: Analytics maturity
 
@@ -398,17 +320,3 @@ This gives you a good balance of:
 - predictive models
 - AI-generated explanations
 - recommendations and personalisation
-
----
-
-## 12. Final Recommendation
-
-If the goal is to build a strong but practical first version, the best choice is:
-
-- Python for data work
-- FastAPI for the backend
-- PostgreSQL/PostGIS for storage
-- Next.js for the website
-- Docker and GitHub Actions for deployment
-
-That stack is well-suited to this project because it supports ingestion, geospatial analysis, API services, and future ML work without overcomplicating the first release.
